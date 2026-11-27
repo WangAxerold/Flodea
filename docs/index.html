@@ -1,0 +1,248 @@
+<!doctype html>
+<!--
+  [INPUT]: site.css · icon.svg · img/zh/（真实界面截图，示例数据）
+  [OUTPUT]: Flodea 下载页中文版（GitHub Pages 的首页）
+  [POS]: docs/ 的中文入口，与 en/index.html 内容一一对应；改一版要同步另一版
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flodea · Mac 菜单栏速记</title>
+<meta name="description" content="Flodea 是 Mac 菜单栏上的速记工具：在任意 App 里记下想法和选中的文字，归到一件事，交给 AI。一条一个本地 Markdown 文件，只在检查更新时联网，开源。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="en/">
+<link rel="alternate" hreflang="zh-CN" href="./">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="lang-zh">
+
+<header class="top">
+  <div class="sheet">
+    <div class="row">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">Flodea</a>
+      <nav class="nav" aria-label="页面">
+        <a href="#download">下载</a>
+        <a href="https://github.com/WangAxerold/Flodea">GitHub</a>
+        <a href="en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail" aria-hidden="true"></div>
+      <div class="main">
+        <h1>在任意 App 里记下想法，<br>归到一件事，交给 AI。</h1>
+        <p class="lede">Flodea 是 Mac 菜单栏上的速记工具。一闪而过的念头、正在读的一段话，按一下快捷键就记下。每一条都是你电脑上的一个 Markdown 文件，Claude Code 可以用命令行直接读。</p>
+        <ul class="facts">
+          <li>macOS 26 起</li>
+          <li>免费 · 开源 · MIT</li>
+          <li>数据只在本地</li>
+          <li>中英文界面</li>
+        </ul>
+        <svg class="stroke" viewBox="0 0 600 120" aria-hidden="true">
+          <path pathLength="1" d="M6 76 C 110 8, 210 8, 300 64 S 470 120, 548 42"/>
+          <rect x="574" y="10" width="8" height="100" rx="4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">01</span>怎么用</div>
+      <div class="main">
+        <h2>记、归、看，然后交出去</h2>
+        <ol class="steps">
+
+          <li class="step">
+            <div>
+              <h3>在哪都能记</h3>
+              <div class="keys"><kbd>⇧⌘I</kbd><span>默认快捷键，可以改</span></div>
+              <p>在任意 App 里按快捷键，鼠标旁边弹出输入条。写完回车就记下；按 Esc，没写完的留作草稿，下次还在。</p>
+              <p>先选中一段文字再按，摘录立刻存好，原文一字不改，来源（App、窗口标题、浏览器网址）一并记下。可以接着补一句自己的话。</p>
+              <p>想一边读一边记，就按 <kbd>⇧⌘9</kbd>，或点输入条上的图钉，把它钉在屏幕上：去点别的窗口、滚动、选字，它都不收起，打的字也不丢；记下后才收起。</p>
+            </div>
+            <figure class="shot bar">
+              <img src="img/zh/capture.png" width="952" height="336" alt="输入条：上面是抓下来的一句摘录，下面是补的一句话，右下角显示归到「读书」">
+              <figcaption>抓了一句摘录，再补一句</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>归到一件「事」</h3>
+              <div class="keys"><kbd>Tab</kbd><span>换一件或新建</span></div>
+              <p>每条属于一件事，可以是项目，也可以是生活里的事。默认沿用上次那件。正文里打 <code>#词</code> 就是标签，打 <code>@</code> 引用另一条。</p>
+              <p>输入条是完整的编辑器：边打边显示 Markdown 样式，列表自动续行；图片插在文字里哪儿就留在哪儿，标成「图 1」「图 2」。</p>
+            </div>
+            <figure class="shot bar">
+              <img src="img/zh/thing.png" width="952" height="404" alt="输入条里展开了选事的列表：读书、新功能、周末、未分组">
+              <figcaption>选一件事，打字可以筛选</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>在浮窗里看和用</h3>
+              <div class="keys"><kbd>⇧⌘0</kbd><span>叫出或收起</span></div>
+              <p>浮窗平时不显示，叫出来是一条列表，新的在前。可以全文搜索；搜索框旁边的分组和筛选两个按钮点开是浮在列表上的卡片：按事、按日期、按标签分组，按事、标签、类型、状态、时间筛选，常用的筛选存成固定入口。</p>
+              <p>用完按空格勾掉，折叠到这一组的底部，照样搜得到。删除只是移进废纸篓。</p>
+              <p>按 <kbd>⌘↓</kbd> <kbd>⌘↑</kbd> 一下到最后一条、回到第一条；滚动时边上会浮出一个小胶囊，点一下就到。悬停键盘按钮能看到全部快捷键。</p>
+            </div>
+            <figure class="shot panel">
+              <img src="img/zh/panel.png" width="760" height="772" alt="浮窗上半部分：搜索框、分组和筛选两个按钮，以及最新的几条想法和摘录">
+              <figcaption>一条列表，新的在前</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>交给 AI</h3>
+              <div class="keys"><kbd>⌘C</kbd><kbd>⌥⌘C</kbd><kbd>⌥↩</kbd><span>复制 · 复制成编号列表 · 贴到前台</span></div>
+              <p>在浮窗里选中几条复制，贴进任何 AI 对话。图片留在文字里原来的位置：贴进 Ghostex 就是缩略图加原位的图片标记，终端里的 AI 工具拿到完整路径也能打开。要贴进 Claude 或网页聊天，在浮窗里按 <kbd>⌥↩</kbd> 备好，到要贴的地方把光标放好再按 <kbd>⌥↩</kbd>：Flodea 把文字和每一张图按顺序一段一段贴进去，字里留 [图 1] 标出图的位置。</p>
+              <p>或者让 Claude Code 自己读：App 附带命令行 <code>flodea</code> 和一个 skill，会话能列出、读取条目，你要求时放一条进来，并写明是哪个会话放的。</p>
+            </div>
+            <div>
+<pre class="leaf" aria-label="终端示例"><span class="label">终端</span><span class="dim">$</span> flodea things
+未分组	0
+读书	1
+新功能	3
+周末	2
+<span class="dim">$</span> flodea ls 读书
+## 读书（1）
+
+<span class="dim">&lt;!-- 20261115-093012-120 · Safari · https://example.com/notes --&gt;</span>
+&gt; 好的笔记不是记得多，而是下次还找得到。
+
+放进写作课的开头 <span class="tag">#写作</span></pre>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="privacy">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">02</span>隐私</div>
+      <div class="main">
+        <h2>全在你的 Mac 上</h2>
+        <dl class="terms">
+          <div>
+            <dt>数据</dt>
+            <dd>
+              <p>一条一个 Markdown 文件，一件事一个文件夹，默认放在 <code>~/Documents/Flodea</code>，可以换。访达、文本编辑器、Obsidian 都能直接打开和修改。没有另外的数据库。</p>
+<pre class="leaf"><span class="label">读书/20261115-093012-120.md</span><span class="dim">---
+created: 2026-11-15 09:30:12
+done:
+app: Safari
+title: 关于记笔记的一篇文章
+url: https://example.com/notes
+---</span>
+&gt; 好的笔记不是记得多，而是下次还找得到。
+
+放进写作课的开头 <span class="tag">#写作</span></pre>
+            </dd>
+          </div>
+          <div>
+            <dt>网络</dt>
+            <dd>Flodea 没有账号，不做统计，只为检查更新联网：每天一次（设置里能关），从这个网站取一份版本清单，带上程序的名字和版本，不带你的条目和设备信息。有新版本先问你，同意了才从 GitHub 下载，核对过开发者的签名再安装。</dd>
+          </div>
+          <div>
+            <dt>辅助功能</dt>
+            <dd>授权只用来做两件事：抓你选中的文字，读前台窗口的标题。不授权也能用，只是不能抓选中的文字；全局快捷键不需要这个权限。</dd>
+          </div>
+          <div>
+            <dt>剪贴板</dt>
+            <dd>只有你按下记一条的快捷键时，它才去读选中的文字：替你按一次 <kbd>⌘C</kbd>，读完把剪贴板恢复原样。</dd>
+          </div>
+          <div>
+            <dt>日志</dt>
+            <dd>日志留在本机，记版本、快捷键有没有注册上、每次抓到多少字这类信息，不记正文。</dd>
+          </div>
+          <div>
+            <dt>这个页面</dt>
+            <dd>不加载统计和追踪脚本，也不从别的网站拿字体。</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block download" id="download">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="caret" aria-hidden="true"></span><span class="no">03</span>下载</div>
+      <div class="main">
+        <h2>下载 Flodea</h2>
+        <div class="get">
+          <a class="download-button" href="https://github.com/WangAxerold/Flodea/releases/latest">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            下载最新版
+          </a>
+          <span class="soon">即将提供</span>
+        </div>
+        <p class="get-note">第一个签过名、经过苹果公证的安装包还在准备，发布后点上面的按钮就能下载。等不及的话，可以<a href="https://github.com/WangAxerold/Flodea/blob/main/README.zh-CN.md#从源码构建">从源码构建</a>。</p>
+        <p class="get-note">打开 <code>.dmg</code>，把 Flodea 拖进「应用程序」。它只在菜单栏有一个图标，第一次打开有三步引导：数据放哪、辅助功能、记下第一条。</p>
+        <p class="req">系统要求：macOS 26 或更新</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="source">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">04</span>源码 · 更新</div>
+      <div class="main pair">
+        <div>
+          <h2>开源</h2>
+          <p>Flodea 的全部源码在 GitHub 上，MIT 许可。原生 Swift 写成，唯一的外部依赖是负责自动更新的开源框架 Sparkle。有问题或想法，欢迎提 issue。</p>
+          <ul class="links">
+            <li><a href="https://github.com/WangAxerold/Flodea">源码仓库</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/blob/main/LICENSE">MIT 许可</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/issues">问题反馈</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>更新记录</h2>
+          <p>每一版改了什么都写在更新记录里，英文在前、中文附在后面。</p>
+          <ul class="links">
+            <li><a href="https://github.com/WangAxerold/Flodea/blob/main/CHANGELOG.md">更新记录</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/releases">所有版本</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"></div>
+      <div class="main">
+        <span>Flodea · MIT · © 2026 WangAxerold</span>
+        <span><a href="en/" hreflang="en" lang="en">English</a> · 简体中文</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

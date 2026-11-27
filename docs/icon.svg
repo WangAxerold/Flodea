@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 应用图标的平面版（源：Resources/AppIcon.icon）：纸色底 · 一道墨线 · 松绿光标。网页图标和页头用 -->
+  <defs>
+    <linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4F0E6"/><stop offset="1" stop-color="#CBC3B1"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="230" fill="url(#p)"/>
+  <path d="M232 560 C 312 404, 404 404, 470 512 S 610 620, 664 470" fill="none" stroke="#2E2E2C" stroke-width="96" stroke-linecap="round"/>
+  <rect x="752" y="292" width="92" height="440" rx="46" fill="#216659"/>
+</svg>

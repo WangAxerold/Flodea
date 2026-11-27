@@ -1,0 +1,30 @@
+# [INPUT]: GitHub 的 issue 表单格式
+# [OUTPUT]: 「功能建议」的表单：想解决什么 · 现在怎么凑合 · 设想的做法
+# [POS]: .github/ISSUE_TEMPLATE/ 的两份表单之一，和 bug_report.yml 并列
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+name: Feature request
+description: Suggest something Flodea could do, or do better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Flodea tries to stay small: write things down fast, find them again, hand them to an AI. Requests that explain the situation behind them are the easiest to act on.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation and the goal, not the solution yet.
+      placeholder: When I collect quotes from PDFs for a project, I ...
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+      description: What you do now with Flodea or another tool, and where it gets in the way.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like Flodea to do
+      description: Keyboard, mouse and what you'd see afterwards, if you have a picture of it.

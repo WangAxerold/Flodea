@@ -1,0 +1,8 @@
+# 构建产物，可由源码重建
+.build/
+build/
+*.app
+# 用 Xcode 打开 Package.swift 时生成的工作区和个人设置；访达的目录记录
+.swiftpm/
+xcuserdata/
+.DS_Store

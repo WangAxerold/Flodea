@@ -1,0 +1,248 @@
+<!doctype html>
+<!--
+  [INPUT]: ../site.css · ../icon.svg · ../img/en/（真实界面截图：英文界面 + 英文示例数据）
+  [OUTPUT]: Flodea 下载页英文版
+  [POS]: docs/ 的英文入口，与 ../index.html 内容一一对应；改一版要同步另一版。概念叫法与应用一致：事 = topic · 条目 = note · 未分组 = Inbox
+  [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flodea · Notes from the menu bar</title>
+<meta name="description" content="Flodea is a menu bar app for macOS. Jot down ideas and selected text from any app, file them under a topic, and hand them to an AI. One local Markdown file per note, online only to check for updates, open source.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="zh-CN" href="../">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="lang-en">
+
+<header class="top">
+  <div class="sheet">
+    <div class="row">
+      <a class="brand" href="./"><img src="../icon.svg" alt="" width="28" height="28">Flodea</a>
+      <nav class="nav" aria-label="Page">
+        <a href="#download">Download</a>
+        <a href="https://github.com/WangAxerold/Flodea">GitHub</a>
+        <a href="../" hreflang="zh-CN" lang="zh-CN">中文</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail" aria-hidden="true"></div>
+      <div class="main">
+        <h1>Jot it down in any app, file it under a topic, hand it to an AI.</h1>
+        <p class="lede">Flodea is a menu bar app for the Mac. A passing thought or a line you’re reading goes down with one shortcut. Every note is a Markdown file on your own computer, and Claude Code can read them directly from the command line.</p>
+        <ul class="facts">
+          <li>macOS 26 or later</li>
+          <li>Free · open source · MIT</li>
+          <li>Your data stays local</li>
+          <li>English and Chinese interface</li>
+        </ul>
+        <svg class="stroke" viewBox="0 0 600 120" aria-hidden="true">
+          <path pathLength="1" d="M6 76 C 110 8, 210 8, 300 64 S 470 120, 548 42"/>
+          <rect x="574" y="10" width="8" height="100" rx="4"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">01</span>How it works</div>
+      <div class="main">
+        <h2>Write it down, file it, find it, hand it over</h2>
+        <ol class="steps">
+
+          <li class="step">
+            <div>
+              <h3>Write from anywhere</h3>
+              <div class="keys"><kbd>⇧⌘I</kbd><span>default shortcut, can be changed</span></div>
+              <p>Press the shortcut in any app and a small capture bar appears next to the pointer. Type, press Return, and it’s saved. Press Esc and an unfinished note stays as a draft for next time.</p>
+              <p>Select some text first and the selection is saved as an excerpt right away, exactly as written, along with where it came from: the app, the window title, and the page URL in browsers. Add a line of your own if you like.</p>
+              <p>To write while you read, press <kbd>⇧⌘9</kbd> or click the pin on the bar. It stays on screen while you click other windows, scroll and select text, and what you’ve typed stays put. It closes when you save.</p>
+            </div>
+            <figure class="shot bar">
+              <img src="../img/en/capture.png" width="952" height="368" alt="The capture bar with an excerpt on top and a line of the user’s own words below, filed under Reading">
+              <figcaption>An excerpt plus a line of your own</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>File it under a topic</h3>
+              <div class="keys"><kbd>Tab</kbd><span>pick another or make a new one</span></div>
+              <p>Each note belongs to one topic, like a project or a part of your life. The bar remembers the last one you used. Type <code>#word</code> anywhere to add a tag, or <code>@</code> to link to another note.</p>
+              <p>The bar is a real editor: Markdown with live styling, lists that continue on Return, and images that stay right where you put them in the text, labeled Image 1, Image 2.</p>
+            </div>
+            <figure class="shot bar">
+              <img src="../img/en/thing.png" width="952" height="436" alt="The capture bar showing the list of topics to choose from: Reading, Inbox, New feature, Weekend">
+              <figcaption>Pick a topic, type to narrow it down</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Look through them in the panel</h3>
+              <div class="keys"><kbd>⇧⌘0</kbd><span>show or hide</span></div>
+              <p>The panel stays out of sight until you call it. Notes come in one list, newest first. Search everything. The Group and Filter buttons next to the search field open cards over the list: group by topic, date or tag, filter by topic, tag, type, status and date, and save a filter as a one-click view.</p>
+              <p>Press Space to check a note off. Used notes fold to the bottom of their group and can still be found by search. Deleting moves the file to the Trash.</p>
+              <p>Press <kbd>⌘↓</kbd> or <kbd>⌘↑</kbd> to jump to the last or first note. While you scroll, a small pill offers to take you there in one click. Hover the keyboard button to see every shortcut.</p>
+            </div>
+            <figure class="shot panel">
+              <img src="../img/en/panel.png" width="760" height="880" alt="The top of the panel: the search field, the Group and Filter buttons, and the newest notes">
+              <figcaption>One list, newest first</figcaption>
+            </figure>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Hand them to an AI</h3>
+              <div class="keys"><kbd>⌘C</kbd><kbd>⌥⌘C</kbd><kbd>⌥↩</kbd><span>copy · copy as a numbered list · paste into front app</span></div>
+              <p>Select a few notes in the panel, copy, and paste them into any AI chat. Images stay where they are in the text: paste into a Ghostex chat and they show up as images in place, and an AI tool in the terminal gets the full path and can open them. For Claude or a web chat, press <kbd>⌥↩</kbd> in the panel to get notes ready, click where you want them, and press <kbd>⌥↩</kbd> again: Flodea pastes the text and each image in order, with [Image 1] marking where each picture goes.</p>
+              <p>Or let Claude Code read them itself. The app comes with a <code>flodea</code> command and a Claude Code skill, so a session can list and read your notes, and add one when you ask, noting which session added it.</p>
+            </div>
+            <div>
+<pre class="leaf" aria-label="Terminal example"><span class="label">Terminal</span><span class="dim">$</span> flodea topics
+Inbox	0
+New feature	3
+Reading	1
+Weekend	2
+<span class="dim">$</span> flodea ls Reading
+## Reading (1)
+
+<span class="dim">&lt;!-- 20261115-093012-120 · Safari · https://example.com/notes --&gt;</span>
+&gt; A good note isn't one you wrote a lot in. It's one you can find again.
+
+Open the writing class with this <span class="tag">#writing</span></pre>
+            </div>
+          </li>
+
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="privacy">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">02</span>Privacy</div>
+      <div class="main">
+        <h2>It all stays on your Mac</h2>
+        <dl class="terms">
+          <div>
+            <dt>Your data</dt>
+            <dd>
+              <p>One Markdown file per note, one folder per topic, in <code>~/Documents/Flodea</code> by default (you can pick another folder). Finder, any text editor and Obsidian can open and change them. There’s no separate database.</p>
+<pre class="leaf"><span class="label">Reading/20261115-093012-120.md</span><span class="dim">---
+created: 2026-11-15 09:30:12
+done:
+app: Safari
+title: An essay on taking notes
+url: https://example.com/notes
+---</span>
+&gt; A good note isn't one you wrote a lot in. It's one you can find again.
+
+Open the writing class with this <span class="tag">#writing</span></pre>
+            </dd>
+          </div>
+          <div>
+            <dt>Network</dt>
+            <dd>No account, no analytics. Flodea goes online only to check for updates: once a day (you can turn this off in Settings), it fetches a short list of versions from this site, sending the app’s name and version but none of your notes and nothing about your Mac. When there’s a new version, it asks first, downloads it from GitHub, and checks the developer’s signature before installing.</dd>
+          </div>
+          <div>
+            <dt>Accessibility</dt>
+            <dd>The permission is used for two things only: grabbing the text you’ve selected, and reading the title of the front window. Flodea works without it, it just can’t grab selections. The global shortcuts don’t need it.</dd>
+          </div>
+          <div>
+            <dt>Clipboard</dt>
+            <dd>Flodea reads your selection only when you press the capture shortcut: it presses <kbd>⌘C</kbd> for you once, then puts your clipboard back the way it was.</dd>
+          </div>
+          <div>
+            <dt>Log</dt>
+            <dd>The log stays on your Mac. It records things like the version, whether the shortcuts registered and how many characters were grabbed, never the text itself.</dd>
+          </div>
+          <div>
+            <dt>This page</dt>
+            <dd>No analytics or tracking scripts, and no fonts loaded from other sites.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block download" id="download">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="caret" aria-hidden="true"></span><span class="no">03</span>Download</div>
+      <div class="main">
+        <h2>Download Flodea</h2>
+        <div class="get">
+          <a class="download-button" href="https://github.com/WangAxerold/Flodea/releases/latest">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5l4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download the latest version
+          </a>
+          <span class="soon">Coming soon</span>
+        </div>
+        <p class="get-note">The first signed and notarized build is still being prepared. Once it’s out, the button above will get you there. If you don’t want to wait, you can <a href="https://github.com/WangAxerold/Flodea/blob/main/README.md#build-from-source">build it from source</a>.</p>
+        <p class="get-note">Open the <code>.dmg</code> and drag Flodea into Applications. It lives in the menu bar only. The first time you open it, a three-step guide covers where your data goes, the Accessibility permission, and your first note.</p>
+        <p class="req">Requires macOS 26 or later</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="source">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"><span class="no">04</span>Source · Changes</div>
+      <div class="main pair">
+        <div>
+          <h2>Open source</h2>
+          <p>All of Flodea’s source code is on GitHub under the MIT license. It’s written in Swift; its one outside dependency is Sparkle, the open-source framework that handles updates. Questions and ideas are welcome as issues.</p>
+          <ul class="links">
+            <li><a href="https://github.com/WangAxerold/Flodea">Repository</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/blob/main/LICENSE">MIT license</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/issues">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>What’s new</h2>
+          <p>Every version’s changes are in the changelog, in English with a Chinese note under each item.</p>
+          <ul class="links">
+            <li><a href="https://github.com/WangAxerold/Flodea/blob/main/CHANGELOG.md">Changelog</a></li>
+            <li><a href="https://github.com/WangAxerold/Flodea/releases">All releases</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="sheet">
+    <div class="row">
+      <div class="rail"></div>
+      <div class="main">
+        <span>Flodea · MIT · © 2026 WangAxerold</span>
+        <span>English · <a href="../" hreflang="zh-CN" lang="zh-CN">简体中文</a></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

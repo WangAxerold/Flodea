@@ -1,0 +1,72 @@
+# [INPUT]: GitHub 的 issue 表单格式 · 设置 › 关于 里的版本号 · ~/Library/Logs/Flodea.log
+# [OUTPUT]: 「报告缺陷」的表单：版本 · 系统 · 怎么装的 · 复现步骤 · 期望与实际 · 输入法 · 日志
+# [POS]: .github/ISSUE_TEMPLATE/ 的两份表单之一，和 feature_request.yml 并列；config.yml 关掉空白 issue、把安全问题指到私下报告
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+name: Bug report
+description: Something in Flodea doesn't work the way it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't paste the text of private notes; a made-up example that shows the problem is just as useful.
+        For a security problem, use **Security → Report a vulnerability** instead of this form.
+  - type: input
+    id: version
+    attributes:
+      label: Flodea version
+      description: Menu bar icon → Settings… → About.
+      placeholder: "1.9.2"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.4 on an M2 MacBook Air"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: How did you get Flodea?
+      options:
+        - Built from source with scripts/build.sh (Flodea Dev)
+        - Built from source another way
+        - Downloaded a release
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which app was in front, what you selected, which keys you pressed.
+      placeholder: |
+        1. In Safari, select a paragraph
+        2. Press ⇧⌘I
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: input
+    id: input-method
+    attributes:
+      label: Input method, if typing is involved
+      description: For example ABC, Pinyin - Simplified, Sogou Pinyin, Japanese Romaji.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        The last lines of `~/Library/Logs/Flodea.log` (or `Flodea Dev.log`) from around the time it happened. The log never contains the text of your notes, but it does contain your data folder's path; edit that out if you like.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots or a screen recording help a lot.

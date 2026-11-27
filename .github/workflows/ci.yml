@@ -1,0 +1,45 @@
+# [INPUT]: Package.swift · Package.resolved（Sparkle 2.10.1 由 swift build 现解析）· Sources/ · Tests/
+# [OUTPUT]: 每次推送到 main、每个 PR、手动触发时，在 GitHub 的 macOS 运行器上跑 swift build 和 swift test，红绿显示在提交和 PR 上
+# [POS]: 仓库唯一的持续集成。只做构建和单测：不跑 scripts/e2e.sh（会真的发按键），不打包、不签名、不碰任何密钥
+#        运行器：xcode-27 镜像（macOS 27 + Xcode 27.0 / 27.1 / 27.2），钉 Xcode 27.2，与维护者本机构建用的同一版。
+#        macos-26 镜像只有 Xcode 26.x，这份代码没在 Xcode 26 上编过，所以不用它；出处见 actions/runner-images 的
+#        images/macos/xcode-27-arm64-Readme.md 与 macos-26-arm64-Readme.md（2026-11-27 查）
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and unit tests
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Build
+        run: swift build
+
+      # Unit tests only. They use temporary data folders, their own preference domains and
+      # their own pasteboards, and never put a window on screen or send a key press.
+      - name: Unit tests
+        run: swift test

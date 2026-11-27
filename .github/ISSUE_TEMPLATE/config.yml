@@ -1,0 +1,9 @@
+# [INPUT]: GitHub 的 issue 模板选择页配置
+# [OUTPUT]: 关掉空白 issue；把安全问题指到私下报告
+# [POS]: .github/ISSUE_TEMPLATE/ 的选择页配置，和两份表单并列
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/WangAxerold/Flodea/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
