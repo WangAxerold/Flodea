@@ -1,0 +1,76 @@
+#!/bin/bash
+# [INPUT]: git 交给 pre-push 的两个参数（远端名或地址 · 推送地址）和标准输入里每一条「本地引用 本地提交 远端引用 远端提交」
+#          · git config flodea.forbiddenWords：禁词表文件的路径（一行一个词，放在仓库外面；装法见 scripts/hooks/install.sh）
+#          · git config flodea.alsoPublic（可选、可多个）：再加几个也当公开仓看待的地址，只能加不能减
+# [OUTPUT]: 推往公开仓 github.com/WangAxerold/Flodea 时把关，不合规就退出 1、推送整个作废；推往别处（私有存档仓、自己的 fork）一律放行
+# [POS]: 维护者本机的最后一道闸。这个检出里公开仓的远端和完整的旧开发历史放在一起，一条打错的推送就能把旧历史公开、撤不回，
+#        所以按「真正推去的地址」认公开仓，不按远端名字。只防手滑：git push --no-verify 能绕过它，GitHub 上的规则集另管强推和删分支
+# [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
+#
+# 推往公开仓时要同时满足：
+#   1. 只推 refs/heads/main 和 refs/tags/v*，不删任何远端引用
+#   2. 推的东西的全部历史只有一个起点，就是首次公开的那个提交（ANCHOR）：从旧历史拉出来的分支、合并进旧历史，都会多出别的起点
+#   3. 新提交的作者和提交者都是 GitHub 给的 noreply 邮箱
+#   4. 新提交的内容、提交说明、标签说明里没有禁词表里的任何一个词。禁词表不进仓库（词本身不能公开）；读不到禁词表就拒推，宁可拦错不放过
+set -u
+
+PUBLIC="github.com/wangaxerold/flodea"                    # 小写、去掉协议和 .git 之后的样子
+ANCHOR=8d36359455cda8894545ca33dbaee284a4217e5d             # 首次公开的提交：公开仓里唯一的起点
+ZERO=0000000000000000000000000000000000000000
+
+remote="$1" url="$2"
+
+# 地址 → github.com/<主人>/<仓>（小写）。认 https、ssh 两种写法
+slug() { printf '%s\n' "$1" | sed -E 's#^(https?://|ssh://)?(git@)?##; s#^github\.com:#github.com/#; s#\.git$##; s#/+$##' | tr 'A-Z' 'a-z'; }
+
+# 这次推送实际去哪：git 给的地址、它经 insteadOf 改写后的样子、按名字推时这个远端的每一个推送地址
+targets() {
+    printf '%s\n' "$url"
+    git ls-remote --get-url "$url" 2>/dev/null
+    git remote get-url --push --all "$remote" 2>/dev/null
+}
+# 也当公开仓看待的地址：git config --add flodea.alsoPublic <地址>（只能加、不能把上面那个去掉；测试拿本地裸仓当公开仓就靠它）
+publics=$( { echo "$PUBLIC"; git config --get-all flodea.alsoPublic 2>/dev/null | while IFS= read -r a; do slug "$a"; done; } )
+public=0
+while IFS= read -r t; do [ -n "$t" ] && grep -qxF "$(slug "$t")" <<< "$publics" && public=1; done < <(targets)
+[ "$public" = 1 ] || exit 0
+
+fail() { echo "pre-push：拒绝推往公开仓（${url}）：$*" >&2; echo "pre-push: refusing to push to the public repository: $*" >&2; exit 1; }
+
+words="$(git config --get flodea.forbiddenWords)"
+[ -n "$words" ] && [ -s "$words" ] || fail "读不到禁词表（git config flodea.forbiddenWords 没设或文件是空的）· 装法见 scripts/hooks/install.sh"
+git cat-file -e "$ANCHOR^{commit}" 2>/dev/null || fail "本地没有首次公开的提交 ${ANCHOR:0:12}，核对不了历史"
+pat=$(mktemp); trap 'rm -f "$pat"' EXIT
+grep -v '^[[:space:]]*$' "$words" > "$pat"                   # 空行在 grep -f 里会匹配一切，去掉
+[ -s "$pat" ] || fail "禁词表里没有词"
+
+lines=0
+while read -r lref lsha rref rsha; do
+    lines=$((lines + 1))
+    [ "$lsha" != "$ZERO" ] || fail "不许删公开仓的 $rref"
+    case "$rref" in
+        refs/heads/main|refs/tags/v*) ;;
+        *) fail "只推 main 和 v* 标签，这次推的是 $lref → $rref" ;;
+    esac
+    tip=$(git rev-parse -q --verify "$lsha^{commit}") || fail "$rref 指的不是一个提交"
+    roots=$(git rev-list --max-parents=0 "$tip")
+    [ "$roots" = "$ANCHOR" ] || fail "$rref 的历史起点不是首次公开的提交（起点：$(echo $roots | cut -c1-60)…）· 多半是推了旧开发历史"
+
+    # 这次新上去的提交：公开仓那边还没有的（远端已有的提交不再查）
+    base=(); [ "$rsha" != "$ZERO" ] && git cat-file -e "$rsha^{commit}" 2>/dev/null && base=("^$rsha")
+    new=$(git rev-list "$tip" ${base[@]+"${base[@]}"} --not --remotes="$remote" 2>/dev/null || git rev-list "$tip" ${base[@]+"${base[@]}"})
+    for c in $new; do
+        ids=$(git log -1 --format='%ae%n%ce' "$c")
+        while IFS= read -r e; do
+            case "$e" in *@users.noreply.github.com) ;; *) fail "提交 ${c:0:12} 的作者或提交者邮箱不是 noreply：$e" ;; esac
+        done <<< "$ids"
+        hit=$(git grep -I -l -F -i -f "$pat" "$c" -- . 2>/dev/null | head -3)
+        [ -z "$hit" ] || fail "提交 ${c:0:12} 的内容里有禁词：${hit//$'\n'/ · }"
+        git log -1 --format=%B "$c" | grep -q -F -i -f "$pat" && fail "提交 ${c:0:12} 的说明里有禁词"
+    done
+    if [ "$(git cat-file -t "$lsha")" = tag ]; then
+        git cat-file tag "$lsha" | grep -q -F -i -f "$pat" && fail "标签 $rref 的说明里有禁词"
+    fi
+done
+[ "$lines" -gt 0 ] || exit 0
+exit 0
