@@ -2,6 +2,8 @@
 
 English · [简体中文](README.zh-CN.md)
 
+[![CI](https://github.com/WangAxerold/Flodea/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WangAxerold/Flodea/actions/workflows/ci.yml)
+
 Flodea is a small menu bar app for macOS for people who think out loud while they work, and who hand a lot of that thinking to AI. Press a shortcut in any app to write down an idea or grab the text you've selected, file it under a topic, and later copy it into a chat or let an AI session read it straight from disk. Every note is a plain Markdown file in a folder you choose. Nothing leaves your Mac.
 
 The interface is in English and Chinese.

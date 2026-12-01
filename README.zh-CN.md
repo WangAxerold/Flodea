@@ -2,6 +2,8 @@
 
 [English](README.md) · 简体中文
 
+[![CI](https://github.com/WangAxerold/Flodea/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WangAxerold/Flodea/actions/workflows/ci.yml)
+
 Flodea 是 Mac 菜单栏上的一个小工具，给边干活边冒想法、又常把想法交给 AI 的人用。在任何 App 里按一下快捷键，记下一个想法、或抓下正在读的那段字，归到某件「事」下面；之后复制进对话框，或者让 AI 会话直接从磁盘上读。每一条都是你选的文件夹里的一个 Markdown 文件，什么都不出这台 Mac。
 
 界面有中文和英文两种。
