@@ -1,5 +1,5 @@
 // [INPUT]: FlodeaApp 的 Editor / EditorTextView（不开窗口，直接驱动编辑器对象）
-// [OUTPUT]: 编辑器的回归测试：在中间打字 / 删字 / 粘贴 / 拼音上屏光标留在原处 · 输入法组字期间内容不被冲掉 · 外面换内容能写进来 · 排版命令 · 列表续行 · 标签补全 · 选事的起始高亮（只筛到正在用的那件时不落到新建）· 选事的按键（窗口那一层一个都不接 · 经输入框的命令回调走到选事：← → Tab ⇧Tab ↑ ↓ ⇧↓ 回车 Esc · 打字照常筛 · 不选事时命令照常执行；用真的 CaptureBar 和临时数据）
+// [OUTPUT]: 编辑器的回归测试：在中间打字 / 删字 / 粘贴 / 拼音上屏光标留在原处 · 输入法组字期间内容不被冲掉 · 外面换内容能写进来 · 排版命令（加粗、删除线）· 排版快捷键不撞 · 卡片上的删除线 · 列表续行 · 标签补全 · 选事的起始高亮（只筛到正在用的那件时不落到新建）· 选事的按键（窗口那一层一个都不接 · 经输入框的命令回调走到选事：← → Tab ⇧Tab ↑ ↓ ⇧↓ 回车 Esc · 打字照常筛 · 不选事时命令照常执行；用真的 CaptureBar 和临时数据）
 // [POS]: 不占键盘鼠标就能验证编辑器逻辑；真实输入法的整条链路另由 scripts/e2e.sh 覆盖
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
@@ -120,6 +120,47 @@ private let nowhere = NSRange(location: NSNotFound, length: 0)
         #expect(view.string == "这是**重点**")
         view.apply(.bold)
         #expect(view.string == "这是重点")
+    }
+
+    @Test func 删除线_按快捷键套上_再按去掉_没选中插一对() {
+        let (view, _) = make()
+        view.insertText("这是旧的", replacementRange: nowhere)
+        view.setSelectedRange(NSRange(location: 2, length: 2))
+        #expect(view.format(code: 7, flags: [.command, .shift]))             // ⇧⌘X
+        #expect(view.string == "这是~~旧的~~")
+        #expect(view.format(code: 7, flags: [.command, .shift]))
+        #expect(view.string == "这是旧的")
+        #expect(!view.format(code: 7, flags: .command))                      // ⌘X 还是剪切
+        view.caretToEnd()
+        view.apply(.strike)
+        #expect(view.string == "这是旧的~~~~")
+        #expect(view.selectedRange() == NSRange(location: 6, length: 0))
+    }
+
+    @Test func 删除线_只划中间的字_和加粗叠用_跨行不划() {
+        let (view, _) = make()
+        view.insertText("**重~~价格~~点** ~~甲\n乙~~", replacementRange: nowhere)
+        let struck: (Int) -> Bool = { (view.textStorage?.attribute(.strikethroughStyle, at: $0, effectiveRange: nil) as? Int ?? 0) != 0 }
+        #expect((0..<(view.string as NSString).length).filter(struck) == [5, 6])          // 只有「价格」，标记和别的字都不划
+        let font = view.textStorage?.attribute(.font, at: 5, effectiveRange: nil) as? NSFont
+        #expect(font?.fontDescriptor.symbolicTraits.contains(.bold) == true)              // 划掉的字照样是粗的
+    }
+
+    @Test func 排版快捷键互不相同_也不占全局快捷键() {
+        let keys = EditorTextView.Format.allCases.map { "\($0.key.code)-\($0.key.flags.rawValue)" }
+        #expect(Set(keys).count == keys.count)
+        let taken = [Flavor.release, .dev, .trial].flatMap { flavor in HotKeySlot.allCases.map { $0.standard(flavor).label } }
+        #expect(!taken.contains("⇧⌘X"))
+    }
+
+    @MainActor @Test func 卡片上删除线画成划掉的_不露出标记() throws {
+        let draw: (String) throws -> NSBitmapImageRep = { words in
+            let renderer = ImageRenderer(content: cardText(words, font: 13, thumb: { _ in nil }, lit: nil).font(.system(size: 13)).strikethrough(false))
+            return NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+        }
+        let (plain, struck) = (try draw("划掉"), try draw("~~划掉~~"))
+        #expect(plain.pixelsWide > 10 && plain.pixelsWide == struck.pixelsWide)           // 一样宽 = 波浪号没画出来
+        #expect(plain.tiffRepresentation != struck.tiffRepresentation)                    // 多了一道线
     }
 
     @Test func 换行续列表_空项结束() {

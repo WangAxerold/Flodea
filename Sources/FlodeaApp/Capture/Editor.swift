@@ -1,5 +1,5 @@
 // [INPUT]: FlodeaCore.Typing（换行、列表、成对标记、标签与 @ 前缀的规则）· Tags · Markup · Selection.markdown（剪贴板转 Markdown）
-// [OUTPUT]: Editor（SwiftUI 里用的多行编辑器；改完字后单独一次上样式，不动光标；onCommandKey：输入法放行的按键变成编辑命令前先问外面）· EditorTextView（占位字 · 排版命令 · 标签与引用的补全 · 粘贴〔剪贴板可注入〕和拖入图片 · 图片在文字里〔1.6.0：PictureAttachment 字符，load / markdown 和正文互转，插在光标处、删、重编号、悬停；剪切粘贴拖动带着图走〕）· Styler（边打边上样式）· Suggest / Picture
+// [OUTPUT]: Editor（SwiftUI 里用的多行编辑器；改完字后单独一次上样式，不动光标；onCommandKey：输入法放行的按键变成编辑命令前先问外面）· EditorTextView（占位字 · 排版命令〔Format：加粗 斜体 删除线 代码 高亮 列表 编号〕· 标签与引用的补全 · 粘贴〔剪贴板可注入〕和拖入图片 · 图片在文字里〔1.6.0：PictureAttachment 字符，load / markdown 和正文互转，插在光标处、删、重编号、悬停；剪切粘贴拖动带着图走〕）· Styler（边打边上样式）· Suggest / Picture
 // [POS]: FlodeaApp/Capture 的文字输入。按键分工：换行与排版归这里，记下 / 换事 / 关闭归 CaptureBar（选事时的按键先过输入法，再经 onCommandKey 交回 CaptureBar），全选粘贴撤销归 KeyPanel
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
@@ -523,24 +523,26 @@ final class EditorTextView: NSTextView {
     // MARK: - 排版命令（工具栏按钮和快捷键共用）
 
     enum Format: CaseIterable {
-        case bold, italic, code, highlight, bullets, numbers
+        case bold, italic, strike, code, highlight, bullets, numbers
 
         var marker: String? {
             switch self {
             case .bold: return "**"
             case .italic: return "*"
+            case .strike: return "~~"
             case .code: return "`"
             case .highlight: return "=="
             case .bullets, .numbers: return nil
             }
         }
 
-        /// 快捷键：⌘B · ⌘I · ⌘E · ⌃⌘H · ⇧⌘8 · ⇧⌘7
+        /// 快捷键：⌘B · ⌘I · ⇧⌘X · ⌘E · ⌃⌘H · ⇧⌘8 · ⇧⌘7
         /// 高亮不用惯例的 ⇧⌘H：实测它在本机被别的程序全局占用，送不到这里（⇧⌘C 同理）。
         var key: (code: UInt16, flags: NSEvent.ModifierFlags) {
             switch self {
             case .bold: return (11, .command)
             case .italic: return (34, .command)
+            case .strike: return (7, [.command, .shift])
             case .code: return (14, .command)
             case .highlight: return (4, [.command, .control])
             case .bullets: return (28, [.command, .shift])
@@ -626,6 +628,7 @@ enum Styler {
     private static let inline: [(NSRegularExpression, Int, [NSAttributedString.Key: Any])] = [
         (regex(#"\*\*[^*\n]+\*\*"#), 2, [.font: NSFont.boldSystemFont(ofSize: 15)]),
         (regex(#"(?<![*\w])\*[^*\n]+\*(?![*\w])"#), 1, [.obliqueness: 0.18]),
+        (regex(#"~~[^~\n]+~~"#), 2, [.strikethroughStyle: NSUnderlineStyle.single.rawValue]),
         (regex(#"`[^`\n]+`"#), 1, [.font: NSFont.monospacedSystemFont(ofSize: 13.5, weight: .regular),
                                    .backgroundColor: NSColor.quaternaryLabelColor]),
         (regex(#"==[^=\n]+=="#), 2, [.backgroundColor: NSColor.systemYellow.withAlphaComponent(0.38)]),

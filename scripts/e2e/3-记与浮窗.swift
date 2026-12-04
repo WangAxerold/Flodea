@@ -267,6 +267,8 @@ text = capture { type("x = 1"); press(K.a, cmd: true); press(K.e, cmd: true); pr
 check("26e ⌘E 代码", text.contains("`x = 1`"), text)
 text = capture { type("划重点"); press(K.a, cmd: true); press(K.h, cmd: true, ctrl: true); press(K.ret) }
 check("26f ⌃⌘H 高亮", text.contains("==划重点=="), text)
+text = capture { type("划掉"); press(K.a, cmd: true); press(K.x, cmd: true, shift: true); press(K.ret) }
+check("26g ⇧⌘X 删除线", text.contains("~~划掉~~"), text)
 
 text = capture { type("甲"); press(K.ret, shift: true); type("乙"); press(K.a, cmd: true); press(K.eight, cmd: true, shift: true); press(K.ret) }
 check("27a 选中两行按 ⇧⌘8：变成列表", text.contains("- 甲\n- 乙"), text)

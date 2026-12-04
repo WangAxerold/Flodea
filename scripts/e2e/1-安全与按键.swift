@@ -44,7 +44,7 @@ enum K {
     static let esc: CGKeyCode = 53, right: CGKeyCode = 124, down: CGKeyCode = 125, up: CGKeyCode = 126
     static let shift: CGKeyCode = 56, cmd: CGKeyCode = 55, opt: CGKeyCode = 58, w: CGKeyCode = 13
     static let v: CGKeyCode = 9, z: CGKeyCode = 6, b: CGKeyCode = 11, e: CGKeyCode = 14, h: CGKeyCode = 4
-    static let seven: CGKeyCode = 26, eight: CGKeyCode = 28, left: CGKeyCode = 123, n: CGKeyCode = 45
+    static let seven: CGKeyCode = 26, eight: CGKeyCode = 28, left: CGKeyCode = 123, n: CGKeyCode = 45, x: CGKeyCode = 7
 }
 let source = CGEventSource(stateID: .hidSystemState)
 func pause(_ seconds: Double) { usleep(UInt32(seconds * 1_000_000)) }

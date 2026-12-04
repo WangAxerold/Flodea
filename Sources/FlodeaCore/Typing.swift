@@ -66,7 +66,7 @@ public enum Typing {
         }
     }
 
-    // MARK: - 加粗、斜体、代码、高亮：成对标记
+    // MARK: - 加粗、斜体、删除线、代码、高亮：成对标记
 
     public struct Edit: Equatable {
         public let replace: NSRange         // 把这一段

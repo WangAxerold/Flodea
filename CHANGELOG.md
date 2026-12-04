@@ -2,6 +2,13 @@
 
 All notable changes to Flodea are listed here. 中文说明附在每条英文后面。
 
+## 1.10.0 · 2026-12-04
+
+### Added
+
+- **Strikethrough.** Select some text and press ⇧⌘X, or click the new button next to Italic in the formatting row, to cross it out; do it again to remove it. With nothing selected, it starts a crossed-out stretch at the cursor. The text looks crossed out as you type and on the card in the panel, and it's saved as standard Markdown (`~~like this~~`).
+  删除线：选中文字按 ⇧⌘X，或点排版那一行里斜体旁边的新按钮，就划掉；再来一次去掉。没选中时在光标处插入一对标记。打字时和浮窗的卡片上都显示成划掉的样子，存成标准 Markdown（`~~这样~~`）。
+
 ## 1.9.2 · 2026-11-27
 
 ### Changed

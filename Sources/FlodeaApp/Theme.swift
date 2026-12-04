@@ -291,7 +291,7 @@ extension View {
 }
 
 extension Text {
-    /// 只渲染行内 Markdown（粗体、斜体、代码、链接），换行原样保留。
+    /// 只渲染行内 Markdown（粗体、斜体、删除线、代码、链接），换行原样保留。
     /// decorated = 这是「我的话」：再把 ==高亮== 画上底色、#标签 上色。摘录是别人的原文，不做这层。
     init(markdown: String, decorated: Bool = false) {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)

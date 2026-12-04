@@ -1,6 +1,6 @@
 // [INPUT]: FlodeaApp 的 Editor / EditorTextView / PictureAttachment（不摆窗口，直接驱动编辑器）· CaptureBar（KeyPanel.offstage：窗口不真摆出来）· FlodeaCore 的 NoteStore 与 Markup；临时数据目录与单独的偏好域、自己的剪贴板
 // [OUTPUT]: 图片在文字里的位置（1.6.0）的回归测试。编辑器：正文里的图摆成胶囊、写回原样 · 插在光标处、多张按顺序连着插 · 编号随位置重排 · 退格一次删掉整张、能撤回 · 缩略图的叉和删胶囊是同一件事、能撤回 ·
-//           排版命令不弄丢图 · 剪切再粘贴图跟着字走 · 粘贴别处已没有的新图不留空胶囊 · 悬停的那张亮起来 · 胶囊旁边拼音组字和上屏（前后都试）· 改字后样式重排不丢图。
+//           排版命令（加粗、删除线）不弄丢图 · 剪切再粘贴图跟着字走 · 粘贴别处已没有的新图不留空胶囊 · 悬停的那张亮起来 · 胶囊旁边拼音组字和上屏（前后都试）· 改字后样式重排不丢图。
 //           输入条：新图存在原位 · 图在中间的老条目改一次不挪 · 叉掉的图进废纸篓 · 没写完带图留作草稿。
 //           贴到前台的执行器 PasteRunner（1.7.0）：按顺序贴、图带编号文件名和 PNG、贴完放回剪贴板 · 前台换了停 · 有人动键盘停 · 别人改了剪贴板不盖掉 · 一开始前台不对不贴 · 图读不出跳过 · 回执的话。
 //           贴到前台的「备好」PasteArm（1.7.1）：到贴时取最新的、废纸篓里的跳过、顺序照备好时 · 10 分钟作废 · 提示的话中英 · ⌥↩ 按下时归谁
@@ -105,6 +105,17 @@ private func board() -> NSPasteboard {
         pad.view.setSelectedRange(NSRange(location: 0, length: 6))   // 「看这里」+ 胶囊 + 「和那」
         pad.view.apply(.bold)
         #expect(pad.markdown == "**看这里![](a)和那**里")
+        #expect(pad.chips.count == 1)
+    }
+
+    @Test func 选中带图的一段划掉再去掉_图不丢_位置不变() {
+        let pad = Pad("看这里![](a)和那里")
+        pad.view.setSelectedRange(NSRange(location: 0, length: 6))
+        pad.view.apply(.strike)
+        #expect(pad.markdown == "~~看这里![](a)和那~~里")
+        #expect(pad.chips.count == 1)
+        pad.view.apply(.strike)
+        #expect(pad.markdown == "看这里![](a)和那里")
         #expect(pad.chips.count == 1)
     }
 

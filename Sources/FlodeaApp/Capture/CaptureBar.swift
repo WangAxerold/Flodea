@@ -676,7 +676,7 @@ private struct CaptureBarView: View {
 
     // MARK: - 最下面一行：# @ 图 排版 ｜ 钉住 · 快捷键 · 记到哪件事 · 记下
     // 常驻的只有打字打不出来的三样（标签、引用、图片）和一个「排版」开关；
-    // 加粗、斜体、代码、高亮、列表、编号都有快捷键、也能直接打 Markdown，收在「排版」里，点开才摆出来。
+    // 加粗、斜体、删除线、代码、高亮、列表、编号都有快捷键、也能直接打 Markdown，收在「排版」里，点开才摆出来。
 
     private var keys: [KeySection] { Shortcuts.bar(keymap) }         // 每次画都现取：换了语言跟着换；有什么在 Shortcuts.swift
 
@@ -742,6 +742,7 @@ private struct CaptureBarView: View {
         HStack(spacing: BarLook.gap) {
             tool("bold", t("加粗", "Bold")) { state.editor?.apply(.bold) }
             tool("italic", t("斜体", "Italic")) { state.editor?.apply(.italic) }
+            tool("strikethrough", t("删除线", "Strikethrough")) { state.editor?.apply(.strike) }
             tool("chevron.left.forwardslash.chevron.right", t("代码", "Code")) { state.editor?.apply(.code) }
             tool("highlighter", t("高亮", "Highlight")) { state.editor?.apply(.highlight) }
             tool("list.bullet", t("列表", "Bulleted list")) { state.editor?.apply(.bullets) }

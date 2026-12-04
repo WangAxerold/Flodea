@@ -80,6 +80,7 @@ enum Shortcuts {
         ]),
         KeySection(title: Words("排版", "Format"), rows: [
             row(["⌘B", "⌘I", "⌘E"], "粗体斜体代码", "Bold, italic, code"),
+            row(["⇧⌘X"], "删除线", "Strikethrough"),
             row(["⌃⌘H"], "高亮", "Highlight"),
             row(["⇧⌘8", "⇧⌘7"], "列表或编号", "Bullets or numbers"),
         ]),
