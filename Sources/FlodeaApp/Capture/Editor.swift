@@ -1,5 +1,5 @@
 // [INPUT]: FlodeaCore.Typing（换行、列表、成对标记、标签与 @ 前缀的规则）· Tags · Markup · Selection.markdown（剪贴板转 Markdown）
-// [OUTPUT]: Editor（SwiftUI 里用的多行编辑器；改完字后单独一次上样式，不动光标；onCommandKey：输入法放行的按键变成编辑命令前先问外面）· EditorTextView（占位字 · 排版命令〔Format：加粗 斜体 删除线 代码 高亮 列表 编号〕· 标签与引用的补全 · 粘贴〔剪贴板可注入〕和拖入图片 · 图片在文字里〔1.6.0：PictureAttachment 字符，load / markdown 和正文互转，插在光标处、删、重编号、悬停；剪切粘贴拖动带着图走〕）· Styler（边打边上样式）· Suggest / Picture
+// [OUTPUT]: Editor（SwiftUI 里用的多行编辑器；改完字后单独一次上样式，不动光标；onCommandKey：输入法放行的按键变成编辑命令前先问外面）· EditorTextView（点回来的第一下〔1.10.1：acceptsFirstMouse + claimClick，输入条不是键盘窗口时先拿回键盘、把光标放到点的地方〕· 占位字 · 排版命令〔Format：加粗 斜体 删除线 代码 高亮 列表 编号〕· 标签与引用的补全 · 粘贴〔剪贴板可注入〕和拖入图片 · 图片在文字里〔1.6.0：PictureAttachment 字符，load / markdown 和正文互转，插在光标处、删、重编号、悬停；剪切粘贴拖动带着图走〕）· Styler（边打边上样式）· Suggest / Picture
 // [POS]: FlodeaApp/Capture 的文字输入。按键分工：换行与排版归这里，记下 / 换事 / 关闭归 CaptureBar（选事时的按键先过输入法，再经 onCommandKey 交回 CaptureBar），全选粘贴撤销归 KeyPanel
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
@@ -221,6 +221,26 @@ final class EditorTextView: NSTextView {
     override func keyDown(with event: NSEvent) {
         lastKey = event
         super.keyDown(with: event)
+    }
+
+    /// 输入条不是键盘窗口时（点过别的 App 回来、输入条因为有没存的字留着），第一下点击也要把光标放到点的地方（1.10.1）。
+    /// 系统的做法：窗口不是键盘窗口时，编辑器把这一下当成「只是点回来」，选区原样不动，光标停在上次打字的地方，
+    /// 看起来就是「点了第 4 行开头，光标跳回第 3 行第 2 个字后面」。输入条不激活本程序，点一下窗口也不会自己变成键盘窗口。
+    /// 所以先接下这一下、把键盘拿回来、光标放到点的地方，再交给系统照常处理（拖选、双击选词照旧）。按着修饰键的点击（⇧ 扩选、⌃ 右键菜单）不动。
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        claimClick(event)
+        super.mouseDown(with: event)
+    }
+
+    /// 窗口不是键盘窗口时的那一下：把键盘拿回来、光标放到点的地方，返回 true；别的点击不插手（单测直接调它，不走系统的按住跟踪）。
+    @discardableResult
+    func claimClick(_ event: NSEvent) -> Bool {
+        guard let window, !window.isKeyWindow, event.modifierFlags.intersection([.shift, .command, .control, .option]).isEmpty else { return false }
+        window.makeKey()
+        setSelectedRange(NSRange(location: characterIndexForInsertion(at: convert(event.locationInWindow, from: nil)), length: 0))
+        return true
     }
 
     /// 外面整段换掉内容之后请输入法从头接的次数（单测数它）。

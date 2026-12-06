@@ -2,6 +2,13 @@
 
 All notable changes to Flodea are listed here. 中文说明附在每条英文后面。
 
+## 1.10.1 · 2026-12-06
+
+### Fixed
+
+- **Clicking in the capture bar after using another app puts the cursor where you click.** If you left the bar open with text in it, worked in another app, and then clicked back into the text, the first click was ignored and the cursor stayed where you had last been typing. Now that first click moves the cursor right away, on any line, including the empty line at the end. This also applies when you're editing a note you opened from the panel.
+  点过别的 App 再点回输入条，光标落在点的地方。原来输入条里有字、留着没关，去别的 App 用了一下再点回字里，第一下点击不算数，光标停在上次打字的地方。现在第一下就把光标放到点的位置，哪一行都一样，包括最后那一行空行；从浮窗打开修改已有的条目时也一样。
+
 ## 1.10.0 · 2026-12-04
 
 ### Added

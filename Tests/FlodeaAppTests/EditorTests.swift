@@ -1,5 +1,5 @@
 // [INPUT]: FlodeaApp 的 Editor / EditorTextView（不开窗口，直接驱动编辑器对象）
-// [OUTPUT]: 编辑器的回归测试：在中间打字 / 删字 / 粘贴 / 拼音上屏光标留在原处 · 输入法组字期间内容不被冲掉 · 外面换内容能写进来 · 排版命令（加粗、删除线）· 排版快捷键不撞 · 卡片上的删除线 · 列表续行 · 标签补全 · 选事的起始高亮（只筛到正在用的那件时不落到新建）· 选事的按键（窗口那一层一个都不接 · 经输入框的命令回调走到选事：← → Tab ⇧Tab ↑ ↓ ⇧↓ 回车 Esc · 打字照常筛 · 不选事时命令照常执行；用真的 CaptureBar 和临时数据）
+// [OUTPUT]: 编辑器的回归测试：点回来的第一下（1.10.1：不是键盘窗口时先拿回键盘、光标落在点的地方，claimClick）· 在中间打字 / 删字 / 粘贴 / 拼音上屏光标留在原处 · 输入法组字期间内容不被冲掉 · 外面换内容能写进来 · 排版命令（加粗、删除线）· 排版快捷键不撞 · 卡片上的删除线 · 列表续行 · 标签补全 · 选事的起始高亮（只筛到正在用的那件时不落到新建）· 选事的按键（窗口那一层一个都不接 · 经输入框的命令回调走到选事：← → Tab ⇧Tab ↑ ↓ ⇧↓ 回车 Esc · 打字照常筛 · 不选事时命令照常执行；用真的 CaptureBar 和临时数据）
 // [POS]: 不占键盘鼠标就能验证编辑器逻辑；真实输入法的整条链路另由 scripts/e2e.sh 覆盖
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
@@ -108,6 +108,64 @@ private let nowhere = NSRange(location: NSNotFound, length: 0)
         view.setSelectedRange(NSRange(location: 1, length: 0))
         #expect(!coordinator.pull("一二三", into: view))
         #expect(view.selectedRange() == NSRange(location: 1, length: 0))
+    }
+}
+
+/// 输入条不是键盘窗口时的第一下点击（1.10.1）：点过别的 App 再回来点输入框，光标要落在点的地方。
+/// 实测（开发版、真鼠标、日志）：窗口不是键盘窗口时，系统的编辑器把这一下当成「只是点回来」，选区原样不动；输入条不激活本程序，点一下也不会自己变成键盘窗口。
+/// 单测不走系统的按住跟踪（在单测里调编辑器的 mouseDown，测试进程会在测试结束后直接退出、不报结果，实测），
+/// 只调 mouseDown 第一步的 claimClick；窗口用替身：报「不是键盘窗口」，被要求变成键盘窗口时只记一笔、不真拿键盘。
+private final class StandInWindow: NSWindow {
+    var key = false
+    var askedForKey = 0
+    override var isKeyWindow: Bool { key }
+    override func makeKey() { askedForKey += 1 }          // 不真拿键盘：单测跑在有人正在用的桌面上
+}
+
+@MainActor @Suite struct EditorFirstClickTests {
+    /// 和报的现象同一个形状：三行字、末尾换行（第 4 行是空行），光标停在第 3 行第 2 个字后面。
+    private func rig() -> (EditorTextView, StandInWindow) {
+        let window = StandInWindow(contentRect: NSRect(x: -4000, y: -4000, width: 386, height: 72), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let view = EditorTextView(frame: NSRect(x: 0, y: 0, width: 386, height: 72))
+        view.font = Styler.font
+        view.isRichText = false
+        view.textContainerInset = .zero
+        view.textContainer?.lineFragmentPadding = 0
+        window.contentView = view
+        window.makeFirstResponder(view)
+        view.load("早上整理 1 h\n读书 AB 写作心得 1 h\n画图练习 3 h\n")
+        view.setSelectedRange(NSRange(location: 26, length: 0))
+        return (view, window)
+    }
+
+    /// 第 n 行（0 起）开头的一下按下。
+    private func press(_ view: EditorTextView, line: Int, flags: NSEvent.ModifierFlags = []) -> NSEvent {
+        let height = view.layoutManager?.defaultLineHeight(for: Styler.font) ?? 18
+        let at = view.convert(NSPoint(x: 2, y: height * (CGFloat(line) + 0.5)), to: nil)
+        return NSEvent.mouseEvent(with: .leftMouseDown, location: at, modifierFlags: flags, timestamp: 0,
+                                  windowNumber: view.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+    }
+
+    @Test func 不是键盘窗口时_第一下就把键盘拿回来_光标落在点的地方() {
+        let (view, window) = rig()
+        #expect(view.acceptsFirstMouse(for: nil))              // 窗口不是键盘窗口时也把这一下交给编辑器
+        #expect(view.claimClick(press(view, line: 3)))          // 第 4 行：末尾的空行
+        #expect(window.askedForKey == 1)
+        #expect(view.selectedRange() == NSRange(location: 33, length: 0))
+        #expect(view.claimClick(press(view, line: 1)))          // 有字的一行也一样
+        #expect(view.selectedRange() == NSRange(location: 9, length: 0))
+    }
+
+    @Test func 已经是键盘窗口_或按着修饰键_不插手() {
+        let (view, window) = rig()
+        window.key = true
+        #expect(!view.claimClick(press(view, line: 3)))         // 平常的点击全交给系统
+        window.key = false
+        #expect(!view.claimClick(press(view, line: 1, flags: .shift)))     // ⇧ 点是扩选
+        #expect(!view.claimClick(press(view, line: 1, flags: .control)))   // ⌃ 点是右键菜单
+        #expect(window.askedForKey == 0)
+        #expect(view.selectedRange() == NSRange(location: 26, length: 0))
     }
 }
 
