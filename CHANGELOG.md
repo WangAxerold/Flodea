@@ -2,6 +2,13 @@
 
 All notable changes to Flodea are listed here. 中文说明附在每条英文后面。
 
+## 1.11.0 · 2026-12-08
+
+### Added
+
+- **Text you haven't saved survives a crash or restart.** Whatever you type in the capture bar is now kept on disk as you go, about half a second after you stop typing, and right away when you close the bar or quit Flodea. If Flodea crashes, is force quit, or your Mac logs out or restarts before you press ⌘↩, your words (and any images, in the same places) are still there the next time you open the capture bar. A new idea comes back as the usual "Unfinished draft". If you were adding a thought to a clip you'd just captured, or editing an existing note, the next capture bar picks up that note again with a line saying so and a Discard button; the note itself isn't changed until you save. If that note was deleted in the meantime, your text becomes a draft for a new note instead. Drafts are kept in Flodea's own folder in Application Support, never in your notes folder, and only your user account can read them. They're cleared when you save, when you clear the draft, or when you press Esc while editing a note.
+  输入条里没记下的字，程序崩溃或重启后还在。输入条里打的内容现在边打边存到硬盘：停手约半秒存一次，收起输入条、退出 Flodea 时立刻存。还没按 ⌘↩ 时 Flodea 崩溃、被强制结束，或 Mac 注销、重启，下次打开输入条字都在，图也在原来的位置。记新想法的，照旧是「上次没写完的」；抓了摘录后补的话、或改已有条目时没记下的改动，下次打开输入条会接着那一条，最上面一行说明并能「放弃」，记下之前那一条本身不会被改；那一条要是已经删了，字就退成新想法的草稿。草稿放在 Flodea 自己在「应用支持」里的文件夹，不进数据目录，只有你的账户能读。记下、清空草稿、改已有条目时按 Esc，草稿就清掉。
+
 ## 1.10.1 · 2026-12-06
 
 ### Fixed

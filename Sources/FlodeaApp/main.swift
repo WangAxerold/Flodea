@@ -1,5 +1,5 @@
 // [INPUT]: Model / Keymap / Selection / CaptureBar / FloatPanel / Setup / SettingsWindow / OnboardingWindow / FirstRun / Lang / Updater（自动更新）/ PasteToFront（浮窗的「贴到前台」）；ServiceManagement（开机启动）
-// [OUTPUT]: 程序入口：启动时按偏好定界面语言（Lang）、菜单栏图标与菜单（含「设置…」和「检查更新…」，每次打开现建，跟着语言变；`fill` 预览也用它摆菜单）、会更新的那一份启动自动更新（Updater.start，开发版拿到 nil、菜单里没有这一项）、新用户的首次引导、把三个全局快捷键接到输入条（记一条 · 记一条并钉住）和浮窗；开发版（Config.flavor）换图标、不开机启动、不自己弹引导和授权提示；PreviewDelegate（只摆出来给人看的预览模式，截图自检用）
+// [OUTPUT]: 程序入口：输入条带上草稿目录（DraftBox，位置经 Config.draftsFolder）、正常退出时让开着的输入条立刻落盘（1.11.0）；启动时按偏好定界面语言（Lang）、菜单栏图标与菜单（含「设置…」和「检查更新…」，每次打开现建，跟着语言变；`fill` 预览也用它摆菜单）、会更新的那一份启动自动更新（Updater.start，开发版拿到 nil、菜单里没有这一项）、新用户的首次引导、把三个全局快捷键接到输入条（记一条 · 记一条并钉住）和浮窗；开发版（Config.flavor）换图标、不开机启动、不自己弹引导和授权提示；PreviewDelegate（只摆出来给人看的预览模式，截图自检用）
 // [POS]: FlodeaApp 的装配处；不含业务逻辑，只负责把各部件连起来
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
@@ -14,10 +14,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let defaults = AppDelegate.isolated ?? .standard
     private lazy var keymap = Keymap(defaults: defaults)
     private lazy var bar: CaptureBar = {
-        let bar = CaptureBar(model: model)
+        // 没记下的内容边打边存到这一份 App 自己的草稿目录（1.11.0，位置只经 Config 取；带 FLODEA_DATA 起的实例放在那个数据目录旁边）
+        let bar = CaptureBar(model: model, drafts: DraftBox(folder: Config.draftsFolder()))
         bar.onClose = { [weak self] in self?.panel.takeKeyboardBack() }
+        builtBar = bar
         return bar
     }()
+    private weak var builtBar: CaptureBar?              // 建过输入条才有：退出时只给建过的那个落盘，不为此去建 Model
     private lazy var panel = FloatPanel(model: model, remembersFrame: AppDelegate.isolated == nil)
     private lazy var paster = PasteToFront(model: model, panel: panel, keymap: keymap) { [unowned self] in
         (bar: self.bar.panel.isKeyWindow ? self.bar.state.editor : nil, panel: self.panel.panel.isKeyWindow)
@@ -48,6 +51,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.onPasteToFront = { [weak self] notes in self?.paster.arm(notes) }
         built = model
         return model
+    }
+
+    /// 正常退出（菜单「退出」、注销、关机）：输入条开着就把最后一下改动立刻存下，不等 0.5 秒。
+    func applicationWillTerminate(_ notification: Notification) {
+        builtBar?.persist(announce: true)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

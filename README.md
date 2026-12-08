@@ -15,7 +15,7 @@ The interface is in English and Chinese.
 
 ## What it does
 
-- **Write down an idea from anywhere.** Press ⇧⌘I in any app. A small capture bar appears next to the pointer: type, press Return, and it's saved. Press Esc and an unfinished note waits as a draft.
+- **Write down an idea from anywhere.** Press ⇧⌘I in any app. A small capture bar appears next to the pointer: type, press Return, and it's saved. Press Esc and an unfinished note waits as a draft. What you type is kept on disk as you go, so it survives a crash or restart.
 - **Grab what you're reading.** Select text first, then press the shortcut: the selection becomes an excerpt, exactly as written, with bold, italic, links and lists kept as Markdown. Add a line of your own or just press Esc. Flodea records where it came from: the app, the window title, and the page URL in Chromium-based browsers.
 - **Write while you read.** Pin the capture bar (or open it with ⇧⌘9) and it stays on screen while you click around, scroll and select. It closes when you save.
 - **Topics and tags.** Every note belongs to one topic, which is simply a folder. Press Tab in the capture bar to pick another topic or make one. `#word` anywhere in the text is a tag.
@@ -145,6 +145,8 @@ Your notes stay on your Mac. Flodea has no account, no analytics and no telemetr
 Grabbing a selection reads only what you selected, only when you press the shortcut. Some editors (VS Code, Cursor) copy the whole current line when nothing is selected; Flodea recognizes that and leaves the excerpt empty, and when it can't tell, it leaves the excerpt empty rather than guess. One case still slips through: editors built on CodeMirror 6, such as Obsidian, copy the current line in a way that looks exactly like a selection.
 
 The log at `~/Library/Logs/Flodea.log` (`Flodea Dev.log` for a build from source) records the version, the data folder path, whether the shortcuts registered and whether Accessibility is allowed, the outcome of update checks, and, for each grab, the clipboard types and how many characters and lines arrived. It never records the text itself. The log is written in Chinese.
+
+Text you've typed in the capture bar but not saved yet is kept in `~/Library/Application Support/Flodea/Drafts` (`Flodea Dev/Drafts` for a build from source), outside your notes folder and readable only by your user account. It's deleted when you save it or discard it.
 
 ## Command line and Claude Code skill
 

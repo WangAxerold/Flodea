@@ -1,5 +1,5 @@
 // [INPUT]: FlodeaCore.Config；临时目录当「主目录」
-// [OUTPUT]: 数据目录的取值顺序（环境变量 > 指针文件 > 默认）· 指针的读法（去空白 · ~ 展开 · 空文件）· 记下选择后读得回来 · 正式版和开发版各记各的（标识 → 哪一份 · 指针 · 默认目录 · 日志 · 命令行所在的应用包）
+// [OUTPUT]: 数据目录的取值顺序（环境变量 > 指针文件 > 默认）· 指针的读法（去空白 · ~ 展开 · 空文件）· 记下选择后读得回来 · 正式版和开发版各记各的（标识 → 哪一份 · 指针 · 默认目录 · 日志 · 命令行所在的应用包）· 输入条草稿放哪（1.11.0：正式版和开发版各放各的 · 不在数据目录里 · FLODEA_DRAFTS 和带 FLODEA_DATA 起的实例都碰不到平常那份）
 // [POS]: 数据目录规则的回归测试；指针文件只在 Config 里定义一处，这里用假的主目录，不碰真实的 ~/.config
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import Foundation
@@ -30,6 +30,28 @@ private func writePointer(_ text: String, home: URL) throws {
         let found = Config.locate(.release, environment: [:], home: home)
         #expect(found.root.path == "/Volumes/数据/flodea data")
         #expect(found.origin == .pointer)
+    }
+
+    @Test func 草稿_正式版和开发版各放各的_都不在数据目录里() {
+        let home = fakeHome()
+        let release = Config.draftsFolder(.release, environment: [:], home: home)
+        let dev = Config.draftsFolder(.dev, environment: [:], home: home)
+        #expect(release.path == home.appendingPathComponent("Library/Application Support/Flodea/Drafts").path)
+        #expect(dev.path == home.appendingPathComponent("Library/Application Support/Flodea Dev/Drafts").path)
+        for flavor in Flavor.allCases {                         // 草稿不是条目：不在默认数据目录里面
+            let drafts = Config.draftsFolder(flavor, environment: [:], home: home).path
+            #expect(!drafts.hasPrefix(Config.standardRoot(flavor, home: home).path + "/"))
+        }
+    }
+
+    @Test func 草稿_环境变量指定的和带临时数据目录起的_碰不到平常那份() {
+        let home = fakeHome()
+        let usual = Config.draftsFolder(.dev, environment: [:], home: home)
+        let named = Config.draftsFolder(.dev, environment: ["FLODEA_DRAFTS": "/tmp/草稿 x", "FLODEA_DATA": "/tmp/d"], home: home)
+        #expect(named.path == "/tmp/草稿 x")
+        let beside = Config.draftsFolder(.dev, environment: ["FLODEA_DATA": "/tmp/flodea-e2e/data/"], home: home)
+        #expect(beside.path == "/tmp/flodea-e2e/data.drafts")    // 数据目录旁边，不在它里面（里面的目录会被当成一件「事」）
+        #expect(named != usual && beside != usual)
     }
 
     @Test func 环境变量压过指针() throws {

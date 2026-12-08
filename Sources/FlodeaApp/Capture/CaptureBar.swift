@@ -1,8 +1,10 @@
-// [INPUT]: Model（含 shown：未分组按界面语言写）/ KeyPanel / Editor / PictureStrip 与 FreshLink（Pictures.swift）/ KeysButton · KeysGrid · Shortcuts（快捷键卡片）/ IconButton / Ink / t() / ThingPicker（选事的胶囊）/ FlodeaCore 的 NoteStore 与 Markup
-// [OUTPUT]: BarLook（卡片四周的留白、最下面一行、排版行和快捷键卡片的尺寸，只在这里定）· CaptureBar：输入条（toggleFormatting：Aa 展开 / 收起排版行）。记新的（摘录已先存盘，回车把我的话并进去；没有摘录就存一条想法）和改已有的，共用这一个；图片插在光标处、存在原位（1.6.0：add / remove / storeFresh 在 Pictures.swift，正文里图就是链接，改已有的不再把图挪到最后）；钉住（pinned：点别处、切 App 都不收起，收起时复位；refocus 把键盘拿回已开着的输入条；1.8.0 起钉住只靠图钉按钮亮起来表示、读屏说「已钉住」，最上面不写字，钉住前后高度不变）；拖着挪（1.5.1：整张卡片除了按钮和输入框都能抓，WindowDragGesture；spot 记下拖到过的地方，之后记新的都摆在那儿直到程序退出，一次打开期间只在打开时摆一次）；handle（窗口那一层先看的按键，选事时一律不接）· commandKey（输入法放行、编辑器要执行命令前交回来的按键，选事用）· CaptureState（含选事按键的去向 pick，纯逻辑）· keys（KeysHover：快捷键卡片开没开，键盘按钮报悬停；收起时一起收）
+// [INPUT]: DraftBox（没记下的内容存到硬盘，流程在 Drafts.swift）· Model（含 shown：未分组按界面语言写）/ KeyPanel / Editor / PictureStrip 与 FreshLink（Pictures.swift）/ KeysButton · KeysGrid · Shortcuts（快捷键卡片）/ IconButton / Ink / t() / ThingPicker（选事的胶囊）/ FlodeaCore 的 NoteStore 与 Markup
+// [OUTPUT]: （1.11.0）打过没记下的边打边存：停手 0.5 秒落盘（state.$words 去抖）、点别处收起和程序退出立刻存，记下 / 清空 / 改已有的 Esc 清掉；下次打开先接上次没记下的（resume，最上面一行「上次没改完，接着改」+「放弃」）·
+//           BarLook（卡片四周的留白、最下面一行、排版行和快捷键卡片的尺寸，只在这里定）· CaptureBar：输入条（toggleFormatting：Aa 展开 / 收起排版行）。记新的（摘录已先存盘，回车把我的话并进去；没有摘录就存一条想法）和改已有的，共用这一个；图片插在光标处、存在原位（1.6.0：add / remove / storeFresh 在 Pictures.swift，正文里图就是链接，改已有的不再把图挪到最后）；钉住（pinned：点别处、切 App 都不收起，收起时复位；refocus 把键盘拿回已开着的输入条；1.8.0 起钉住只靠图钉按钮亮起来表示、读屏说「已钉住」，最上面不写字，钉住前后高度不变）；拖着挪（1.5.1：整张卡片除了按钮和输入框都能抓，WindowDragGesture；spot 记下拖到过的地方，之后记新的都摆在那儿直到程序退出，一次打开期间只在打开时摆一次）；handle（窗口那一层先看的按键，选事时一律不接）· commandKey（输入法放行、编辑器要执行命令前交回来的按键，选事用）· CaptureState（含选事按键的去向 pick，纯逻辑）· keys（KeysHover：快捷键卡片开没开，键盘按钮报悬停；收起时一起收）
 // [POS]: FlodeaApp/Capture 的窗口与流程；文字编辑和排版在 Editor，由 main 在按下快捷键或浮窗要求修改时叫出
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
 import AppKit
+import Combine
 import FlodeaCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -26,6 +28,7 @@ final class CaptureState: ObservableObject {
     @Published var thing = ""                        // 记到哪件事（目录名）；叫出时换成上次用的那件
     @Published var editing = false                  // 在改一条已有的，而不是记新的
     @Published var fromDraft = false                // 输入框里的是上次没记下的草稿
+    @Published var resumed = false                  // 接在条目上、上次没记下的（程序被关掉前没记下的补话或改动，1.11.0）
     @Published var picking = false                  // 正在选「事」
     @Published var formatting = false               // 排版按钮展开着（每次叫出都先收起）
     @Published var pinned = false                   // 钉住：点别处、切到别的 App 都不收起；一收起就复位（1.5.0）
@@ -118,19 +121,24 @@ final class CaptureBar {
     static let margin: CGFloat = 26
     static let height: CGFloat = 640                // 卡片最多能长多高（快捷键卡片也挂在这个范围里）
     let panel = KeyPanel(size: NSSize(width: 440 + margin * 2, height: height + margin * 2), shadow: false)     // 不设 private：单测要看它能不能拖
-    private var saved: Note?                        // 已经在磁盘上的那一条（刚抓的摘录，或正在改的条目）
-    private var draft = ""                          // 上次按 Esc 时没记下的想法（正文，图在原位），下次记想法时还在
-    private var draftPictures: [String: Attachment] = [:]
-    private var baseline = ""                       // 打开时的正文（含图）；现在和它不一样 = 有没存的内容
-    private var choosingFile = false                // 正在系统的选文件窗口里，这时的点击不算「点别处」
+    // 下面四个不设 private：草稿落盘那几个函数在 Drafts.swift 里
+    var saved: Note?                                // 已经在磁盘上的那一条（刚抓的摘录，或正在改的条目）
+    var draft = ""                                  // 上次按 Esc 时没记下的想法（正文，图在原位），下次记想法时还在
+    var draftPictures: [String: Attachment] = [:]
+    var baseline = ""                               // 打开时的正文（含图）；现在和它不一样 = 有没存的内容
+    let drafts: DraftBox?                           // 没记下的内容存到硬盘的哪里（1.11.0）；nil = 不存（预览、不关心草稿的单测）
+    var live = false                                // 这次打开还没结束：只在这期间往硬盘存草稿
+    private var autosave: AnyCancellable?
+    var choosingFile = false                        // 不设 private：选图（Pictures.swift）要设它                // 正在系统的选文件窗口里，这时的点击不算「点别处」
     private var placed: NSPoint?                    // 这次打开时摆在哪（窗口左上角）；收起时不在这儿了 = 被拖过
     private(set) var spot: NSPoint?                 // 拖到过的地方（窗口左上角），之后记新的都摆在这儿，直到程序退出（1.5.1）
     private var clicks: Any?
     private var ownClicks: Any?                     // 点在本程序别的窗口上（比如浮窗）
     let keys = KeysHover()                          // 快捷键卡片开没开（键盘按钮报悬停）
 
-    init(model: Model) {
+    init(model: Model, drafts: DraftBox? = nil) {
         self.model = model
+        self.drafts = drafts
         state.shown = { [weak model] in model?.shown($0) ?? $0 }
         let view = CaptureBarView(state: state, keymap: model.keymap, keysHover: keys, actions: .init(
             commit: { [weak self] in self?.commit() },
@@ -144,16 +152,26 @@ final class CaptureBar {
             choosePictures: { [weak self] in self?.choosePictures() },
             close: { [weak self] in self?.cancel() },
             clearDraft: { [weak self] in self?.clearDraft() },
+            discardResumed: { [weak self] in self?.discardResumed() },
             toggleFormatting: { [weak self] in self?.toggleFormatting() },
             commandKey: { [weak self] in self?.commandKey($0) ?? false }))
         panel.contentView = FirstClickView(rootView: view)
         panel.onKey = { [weak self] in self?.handle($0) ?? false }
+        guard drafts != nil else { return }
+        restore()
+        // 边打边存：停手 0.5 秒落盘（图随正文一起变，看正文就够）
+        autosave = state.$words.dropFirst().debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.persist() }
     }
 
     var isVisible: Bool { panel.isVisible }
 
     /// 记新的。有摘录就先存盘，输入条里再补话；没有摘录时，上次没记下的草稿还在。pinned = 以钉住的状态打开（「记一条并钉住」的快捷键）。
     func show(excerpt: String, source: Source, pinned: Bool = false) {
+        if excerpt.isEmpty, let (draft, pictures, note) = takePending() {     // 上次接在条目上、没记下的：接着那一条
+            return resume(note, words: draft.words, pictures: pictures, editing: draft.editing, pinned: pinned, beside: nil)
+        }
+        state.resumed = false
         state.editing = false
         state.pinned = pinned
         state.editingID = ""
@@ -170,13 +188,17 @@ final class CaptureBar {
     /// 改一条已有的。beside = 浮窗的位置，输入条贴在它旁边。
     func edit(_ note: Note, beside: NSRect) {
         if isVisible { commit() }
+        if let (draft, pictures) = drafts?.read(note: note.id) {       // 这一条上次没改完：接着改
+            return resume(note, words: draft.words, pictures: pictures, editing: true, pinned: false, beside: beside)
+        }
+        state.resumed = false
         state.editing = true
         state.pinned = false
         state.fromDraft = false
         state.editingID = note.id
         state.excerpt = note.excerpt
         // 正文原样带进来，图在原来的位置（1.6.0 前拆成「文字 + 一排图」，存的时候图全挪到了最后）
-        state.pictures = Dictionary(note.images.map { ($0, Attachment(origin: .saved, image: model.thumbnail($0, of: note))) }, uniquingKeysWith: { a, _ in a })
+        state.pictures = savedPictures(of: note)
         state.words = note.words
         baseline = note.words
         state.thing = note.thing
@@ -224,7 +246,7 @@ final class CaptureBar {
         }
     }
 
-    private func present(at beside: NSRect?) {
+    func present(at beside: NSRect?) {                  // 不设 private：接着上次没记下的（Drafts.swift）也走它
         state.picking = false
         state.formatting = false
         state.query = ""
@@ -236,6 +258,7 @@ final class CaptureBar {
         place(beside)
         panel.makeKeyAndOrderFront(nil)
         state.focus += 1
+        live = true
         clicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             self?.clickedElsewhere()
         }
@@ -270,6 +293,7 @@ final class CaptureBar {
     /// 存下我的话和图（有摘录就并进同一条；改已有的就写回原条），然后收起。
     /// 图在正文里的位置就是存下的位置：还没存的图这时才写进「_附件」，临时链接原地换成真链接（1.6.0）。
     func commit() {
+        live = false                                // 这次打开到此为止：后面不再往硬盘存
         let text = state.words.trimmingCharacters(in: .whitespacesAndNewlines)
         var note = saved
         if note == nil, !text.isEmpty { note = try? model.store.add(thing: state.thing, words: Markup.strippingImages(text)) }
@@ -285,20 +309,27 @@ final class CaptureBar {
                 }
             }
         }
-        if saved == nil { draft = ""; draftPictures = [:] }
+        if let note = saved { drafts?.clear(note: note.id) } else { draft = ""; draftPictures = [:]; drafts?.clear(note: nil) }
         close()
     }
 
     /// Esc。记想法时：没写完的留作草稿，下次还在。补摘录或改已有的时：放弃这次打的字。
     private func cancel() {
-        if saved == nil {
+        live = false
+        if let note = saved {
+            drafts?.clear(note: note.id)            // 放弃这次打的字：硬盘上那份也不要了
+        } else {
             draft = state.words.trimmingCharacters(in: .whitespacesAndNewlines)
             draftPictures = state.pictures
+            if draft.isEmpty { drafts?.clear(note: nil) }
+            else { drafts?.write(Draft(note: nil, words: draft), pictures: freshPictures(in: draft), announce: true) }
         }
         close()
     }
 
     private func close() {
+        persist(announce: true)                     // 点别处收起：最后一下改动不等 0.5 秒（记下和 Esc 已先结束了这次打开，这里不再写）
+        live = false
         if let clicks { NSEvent.removeMonitor(clicks) }
         if let ownClicks { NSEvent.removeMonitor(ownClicks) }
         clicks = nil
@@ -368,10 +399,11 @@ final class CaptureBar {
         return true
     }
 
-    /// 不要上次留下的草稿了。
-    private func clearDraft() {
+    /// 不要上次留下的草稿了（「清空」按钮；不设 private：单测调它，进程里按不到 SwiftUI 的按钮）。
+    func clearDraft() {
         draft = ""
         draftPictures = [:]
+        drafts?.clear(note: nil)
         state.words = ""
         state.pictures = [:]
         state.fromDraft = false
@@ -417,32 +449,10 @@ final class CaptureBar {
     private func dropExcerpt() {
         guard canDropExcerpt, let note = saved else { return }
         try? model.store.trash(note)
+        drafts?.clear(note: note.id)
         saved = nil
         state.excerpt = ""
         model.reload()
-    }
-
-    // MARK: - 图片
-
-    /// 工具栏的图片按钮：用系统的选文件窗口挑图。挑完键盘回到输入条。
-    private func choosePictures() {
-        let chooser = NSOpenPanel()
-        chooser.allowedContentTypes = [.image]
-        chooser.allowsMultipleSelection = true
-        chooser.message = t("选要附上的图片", "Choose images to attach")
-        choosingFile = true
-        NSApp.activate(ignoringOtherApps: true)
-        chooser.begin { [weak self] response in
-            guard let self else { return }
-            self.choosingFile = false
-            if response == .OK {
-                self.add(chooser.urls.compactMap { url in
-                    (try? Data(contentsOf: url)).map { Picture(data: $0, ext: url.pathExtension.isEmpty ? "png" : url.pathExtension) }
-                })
-            }
-            self.panel.makeKeyAndOrderFront(nil)
-            if let editor = self.state.editor { self.panel.makeFirstResponder(editor) }     // 键盘回到输入框，光标留在刚插的图后面（不跳到末尾）
-        }
     }
 
     // MARK: - 位置：记新的贴着鼠标，拖过之后摆在拖到的地方；改已有的贴在浮窗旁边。内容向下长，整窗不出屏幕
@@ -504,6 +514,7 @@ private struct CaptureBarView: View {
         let choosePictures: () -> Void
         let close: () -> Void
         let clearDraft: () -> Void
+        let discardResumed: () -> Void
         let toggleFormatting: () -> Void
         let commandKey: (NSEvent) -> Bool
     }
@@ -521,6 +532,7 @@ private struct CaptureBarView: View {
             SwiftUI.Group {
                 if state.editing { status }             // 钉住不在这里写字：只靠最下面一行的图钉亮起来，钉住前后高度不变（1.8.0）
                 if state.fromDraft { draftNotice }
+                if state.resumed { resumedNotice }
                 if !state.excerpt.isEmpty { excerpt }
                 Editor(text: state.picking ? $state.query : $state.words, height: $state.height, focus: state.focus,
                        onReady: { state.editor = $0 }, placeholder: placeholder,
@@ -624,6 +636,20 @@ private struct CaptureBarView: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(t("清空草稿", "Clear draft"))
+        }
+    }
+
+    /// 接着上次没记下的（程序被关掉前，1.11.0）：说一声，「放弃」回到那一条在磁盘上的样子。
+    private var resumedNotice: some View {
+        HStack {
+            label("clock.arrow.circlepath", state.editing ? t("上次没改完，接着改", "Unsaved edits restored")
+                                                          : t("上次没写完的补充", "Unsaved note restored"), Ink.tint)
+            Spacer()
+            Button(t("放弃", "Discard"), action: actions.discardResumed)
+                .buttonStyle(.plain)
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(t("放弃上次没记下的", "Discard restored changes"))
         }
     }
 

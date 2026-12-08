@@ -1,5 +1,5 @@
 // [INPUT]: AppKit / SwiftUI · FlodeaCore 的 Markup（label：图 N 的叫法 · pieces：正文拆成文字和图）· t() · Ink
-// [OUTPUT]: CaptureBar 的 add / remove / storeFresh（加图插在光标处 · 叉 = 删胶囊 · 记下时临时链接原地换成真链接）· 图片在文字里的样子（1.6.0，候选稿里选定的 B）：Chip（编号胶囊：左边一张极小的缩略图 + 「图 N」，悬停时亮起；输入框和卡片共用一种画法）·
+// [OUTPUT]: CaptureBar 的 add / remove / storeFresh / choosePictures（图片按钮的选文件窗口 ·加图插在光标处 · 叉 = 删胶囊 · 记下时临时链接原地换成真链接）· 图片在文字里的样子（1.6.0，候选稿里选定的 B）：Chip（编号胶囊：左边一张极小的缩略图 + 「图 N」，悬停时亮起；输入框和卡片共用一种画法）·
 //           PictureAttachment（输入框里的一张图：文字里的一个字符，带着它的链接，画成编号胶囊）· PictureStrip（输入条下面的编号缩略图排，叉 = 拿掉这张图）·
 //           FreshLink（刚加、还没存的图在正文里的临时链接）· cardText（卡片里的文字：胶囊嵌在原位）
 // [POS]: FlodeaApp/Capture 的图片外观。编辑器（Editor.swift）把正文里的 `![](链接)` 换成 PictureAttachment，存的时候换回去；位置就是它在正文里的位置，不另记
@@ -7,6 +7,7 @@
 import AppKit
 import FlodeaCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - 输入条里加图、拿掉图、存图（CaptureBar 的一部分，放在这里免得那个文件过长）
 
@@ -28,6 +29,27 @@ extension CaptureBar {
         if let editor = state.editor, !state.picking { editor.removePicture(link) }
         else { state.words = state.words.replacingOccurrences(of: Markup.imageLine(link), with: "") }
         if state.hovered == link { state.hovered = nil }
+    }
+
+    /// 工具栏的图片按钮：用系统的选文件窗口挑图。挑完键盘回到输入条。
+    func choosePictures() {
+        let chooser = NSOpenPanel()
+        chooser.allowedContentTypes = [.image]
+        chooser.allowsMultipleSelection = true
+        chooser.message = t("选要附上的图片", "Choose images to attach")
+        choosingFile = true
+        NSApp.activate(ignoringOtherApps: true)
+        chooser.begin { [weak self] response in
+            guard let self else { return }
+            self.choosingFile = false
+            if response == .OK {
+                self.add(chooser.urls.compactMap { url in
+                    (try? Data(contentsOf: url)).map { Picture(data: $0, ext: url.pathExtension.isEmpty ? "png" : url.pathExtension) }
+                })
+            }
+            self.panel.makeKeyAndOrderFront(nil)
+            if let editor = self.state.editor { self.panel.makeFirstResponder(editor) }     // 键盘回到输入框，光标留在刚插的图后面（不跳到末尾）
+        }
     }
 
     /// 正文里的临时链接换成「_附件」里的真链接，位置不动；存不下的那张连同它的标记一起去掉，不留一个打不开的图。

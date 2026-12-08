@@ -1,5 +1,5 @@
 // [INPUT]: NoteCodec / Note；文件系统 · 系统首选语言、环境变量、偏好（定界面语言）
-// [OUTPUT]: NoteStore（目录仓库：列事〔按名称 / 按最近记过〕、列条目、新增、保存、读新再改、改内容〔edit：内容变了才记修改时间〕、归档与放回〔archive：文件不搬〕、移动、进废纸篓、存图片；未分组与附件目录认哪个名字）· Flavor（我是正式版、开发版还是更新演练用的试用副本，只按应用标识判断；会不会自动更新 `updates`）· Config（本进程是哪一份 · 数据根在哪：取值顺序 · 指针文件与日志的唯一位置 · 记下用户的选择 · 两个特殊目录的各种叫法 · 更新收哪些渠道）
+// [OUTPUT]: NoteStore（目录仓库：列事〔按名称 / 按最近记过〕、列条目、新增、保存、读新再改、改内容〔edit：内容变了才记修改时间〕、归档与放回〔archive：文件不搬〕、移动、进废纸篓、存图片；未分组与附件目录认哪个名字）· Flavor（我是正式版、开发版还是更新演练用的试用副本，只按应用标识判断；会不会自动更新 `updates`）· Config（本进程是哪一份 · 数据根在哪：取值顺序 · 指针文件、日志与输入条草稿〔draftsFolder，1.11.0：不在数据目录里〕的唯一位置 · 记下用户的选择 · 两个特殊目录的各种叫法 · 更新收哪些渠道）
 //           · Language（界面说哪种话：取值顺序 FLODEA_LANG > 用户在设置里选的 > 系统首选语言 > English · 本进程当前的语言 · text(中文, 英文) · 命令行读所在那一份 App 的选择）
 // [POS]: FlodeaCore 唯一碰磁盘的地方，也是「本进程是什么样的」（哪一份 · 会不会更新 · 数据在哪 · 说哪种话）的唯一定义处；一条一文件，目录即归属，没有第二份索引
 // [PROTOCOL]: 变更时更新此头部，然后检查 CLAUDE.md
@@ -152,6 +152,20 @@ public enum Config {
     }
 
     public static func dataRoot() -> URL { locate().root }
+
+    /// 输入条里没记下的草稿放哪（1.11.0）。不放进数据目录：那里一条一个文件，命令行和 AI 会话会读，草稿不是条目。
+    /// 取值顺序：环境变量 FLODEA_DRAFTS > 带 FLODEA_DATA 起的实例（测试、实测）放在那个数据目录旁边的 `<数据目录>.drafts`
+    /// > 这一份自己的 `~/Library/Application Support/<名字>/Drafts`（正式版 Flodea、开发版 Flodea Dev 各一份）。
+    public static func draftsFolder(_ flavor: Flavor = flavor,
+                                    environment: [String: String] = ProcessInfo.processInfo.environment,
+                                    home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
+        if let env = environment["FLODEA_DRAFTS"], !env.isEmpty { return URL(fileURLWithPath: expand(env, home: home)) }
+        if let data = environment["FLODEA_DATA"], !data.isEmpty {
+            let root = URL(fileURLWithPath: expand(data, home: home)).standardizedFileURL
+            return root.deletingLastPathComponent().appendingPathComponent(root.lastPathComponent + ".drafts")
+        }
+        return home.appendingPathComponent("Library/Application Support/\(flavor.name)/Drafts")
+    }
 
     /// 记下用户选的数据目录：只改这一份的指针，不搬、不删任何条目。
     public static func choose(_ root: URL, flavor: Flavor = flavor, home: URL = FileManager.default.homeDirectoryForCurrentUser) throws {
